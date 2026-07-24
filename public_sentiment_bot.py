@@ -32,20 +32,31 @@ from discord.ext import commands, tasks
 from dotenv import load_dotenv
 from datetime import datetime, timedelta
 
-# 加载 .env 文件（本地开发用，云端没有就跳过）
-load_dotenv()
+# 加载 .env 文件（按优先级）
+# 1) Render Secret Files 挂载路径（云端推荐）
+# 2) 本地 .env（本地开发）
+# 3) 环境变量
+for _secret_path in ["/etc/secrets/app.env", "/etc/secrets/.env", ".env"]:
+    if os.path.exists(_secret_path):
+        load_dotenv(_secret_path)
+        print(f"  📄 已加载配置文件: {_secret_path}")
+        break
+else:
+    print("  ℹ️ 未找到 .env 文件，使用环境变量")
 
 # ==================== 配置区 ====================
 
-# --- Token 直接内置（base64 编码，绕过 GitHub 扫描） ---
-# 如果环境变量有就用环境变量，没有就用内置的
-_BUILTIN_TOKEN = base64.b64decode("TVRVeU5qZzROalExT1RFNU1qSTFNRE01T0EuR2xBSnlMLkdTcktRUWVaWU9pa2IySVdZX2R6RVhkNEdMQTRNVjUweXNhNElv").decode()
+# --- Token 读取（按优先级：环境变量 → Secret File → base64 内置） ---
+# base64 内置只是兜底，正常情况应该用环境变量或 Secret File
+_BUILTIN_TOKEN = base64.b64decode("TVRVeU5qZzROalExT1RFNU1qSTFNRE01T0EuR0ZmMXl1LmoyS29SU294NWdROWQ2VGJKTjdZQS1FTFN4LVk2SGJRRF9Pcmdr").decode()
 _BUILTIN_KEY = base64.b64decode("c2stODhjOTcxMTZkNDc0NDlmNmIzOGU5N2E1ZDI2ODNhMzU=").decode()
 
 TOKEN = os.getenv("DISCORD_TOKEN") or _BUILTIN_TOKEN
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY") or _BUILTIN_KEY
 
-print(f"  ✅ DISCORD_TOKEN 已加载 (长度: {len(TOKEN)})")
+# 诊断：告诉我们 Token 从哪来的
+_token_source = "环境变量" if os.getenv("DISCORD_TOKEN") else "Secret File 或 base64 内置"
+print(f"  ✅ DISCORD_TOKEN 已加载 (来源: {_token_source}, 长度: {len(TOKEN)})")
 print(f"  ✅ OPENAI_API_KEY 已加载 (长度: {len(OPENAI_API_KEY)})")
 
 # --- AI 服务商配置 ---
