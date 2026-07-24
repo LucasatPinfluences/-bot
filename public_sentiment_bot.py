@@ -36,14 +36,20 @@ load_dotenv()
 
 # ==================== 配置区 ====================
 
-# --- 基础配置 ---
+# --- 基础配置（从 .env 文件或环境变量读取） ---
 TOKEN = os.getenv("DISCORD_TOKEN")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 if not TOKEN:
-    raise ValueError("❌ 未设置 DISCORD_TOKEN 环境变量！请在部署平台配置（Render → Environment）。")
+    print("❌ 未找到 DISCORD_TOKEN！")
+    print("   请在 Render → Environment 添加环境变量，或使用 Secret Files 创建 /app/.env 文件")
+    raise ValueError("DISCORD_TOKEN 未设置")
 if not OPENAI_API_KEY:
-    raise ValueError("❌ 未设置 OPENAI_API_KEY 环境变量！请在部署平台配置（Render → Environment）。")
+    print("❌ 未找到 OPENAI_API_KEY！")
+    raise ValueError("OPENAI_API_KEY 未设置")
+
+print(f"  ✅ DISCORD_TOKEN 已加载 (长度: {len(TOKEN)})")
+print(f"  ✅ OPENAI_API_KEY 已加载 (长度: {len(OPENAI_API_KEY)})")
 
 # --- AI 服务商配置 ---
 AI_PROVIDER = "siliconflow"
