@@ -31,8 +31,13 @@ from discord.ext import commands, tasks
 from dotenv import load_dotenv
 from datetime import datetime, timedelta
 
-# 加载环境变量
-load_dotenv()
+# 加载环境变量（优先读 Render Secret Files 挂载的文件；本地开发读 .env）
+for _secret_path in ["/etc/secrets/.env", "/etc/secrets/app.env"]:
+    if os.path.exists(_secret_path):
+        load_dotenv(_secret_path)
+        break
+else:
+    load_dotenv()
 
 # ==================== 配置区 ====================
 
@@ -40,13 +45,23 @@ load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
+# 详细诊断：告诉我们 Token 到底有没有读进来
+print("=" * 60)
+print("🔍 [诊断] 环境变量检查")
+print(f"   DISCORD_TOKEN (env): {'已设置' if os.getenv('DISCORD_TOKEN') else '未设置'}")
+print(f"   OPENAI_API_KEY (env): {'已设置' if os.getenv('OPENAI_API_KEY') else '未设置'}")
+print(f"   /etc/secrets/.env 存在: {os.path.exists('/etc/secrets/.env')}")
+print(f"   /etc/secrets/app.env 存在: {os.path.exists('/etc/secrets/app.env')}")
+print(f"   本地 .env 存在: {os.path.exists('.env')}")
+print(f"   TOKEN 最终值长度: {len(TOKEN) if TOKEN else 0}")
+print(f"   当前工作目录: {os.getcwd()}")
+print(f"   当前目录文件: {os.listdir('.')[:10]}")
+print("=" * 60)
+
 if not TOKEN:
-    print("❌ 未找到 DISCORD_TOKEN！")
-    print("   请在 Render → Environment 添加环境变量，或使用 Secret Files 创建 /app/.env 文件")
-    raise ValueError("DISCORD_TOKEN 未设置")
+    raise ValueError("DISCORD_TOKEN 未设置 - 请在 Render 配置 Secret File (env file)")
 if not OPENAI_API_KEY:
-    print("❌ 未找到 OPENAI_API_KEY！")
-    raise ValueError("OPENAI_API_KEY 未设置")
+    raise ValueError("OPENAI_API_KEY 未设置 - 请在 Render 配置 Secret File")
 
 print(f"  ✅ DISCORD_TOKEN 已加载 (长度: {len(TOKEN)})")
 print(f"  ✅ OPENAI_API_KEY 已加载 (长度: {len(OPENAI_API_KEY)})")
