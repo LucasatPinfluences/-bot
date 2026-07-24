@@ -1,0 +1,26 @@
+# ==================== Render Blueprint 配置 ====================
+# 部署类型：Web Service（免费套餐）
+# 运行时：Docker
+# 说明：Web Service 免费套餐 15 分钟无流量会休眠
+#       配合 UptimeRobot 定时 ping /health 端点可保持 24/7 在线
+
+services:
+  - type: web
+    name: discord-sentiment-bot
+    runtime: docker
+    plan: free
+    region: singapore  # 新加坡节点，离中国最近
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AI_PROVIDER
+        value: siliconflow
+      - key: PORT
+        value: 10000
+      - key: DB_PATH
+        value: /app/data/sentiment_bot.db
