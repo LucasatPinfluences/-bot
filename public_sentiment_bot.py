@@ -49,7 +49,7 @@ else:
 # --- Token 读取（按优先级：环境变量 → Secret File → base64 内置） ---
 # base64 内置只是兜底，正常情况应该用环境变量或 Secret File
 _BUILTIN_TOKEN = base64.b64decode("TVRVeU5qZzROalExT1RFNU1qSTFNRE01T0EuR0ZmMXl1LmoyS29SU294NWdROWQ2VGJKTjdZQS1FTFN4LVk2SGJRRF9Pcmdr").decode()
-_BUILTIN_KEY = base64.b64decode("c2stODhjOTcxMTZkNDc0NDlmNmIzOGU5N2E1ZDI2ODNhMzU=").decode()
+_BUILTIN_KEY = base64.b64decode("c2stdG1jcHp5dmtyaWRqdG54b29mY21jaGtwamJ4cWJjbHFldHF2b3h4cHlxYWhicXN3").decode()
 
 TOKEN = os.getenv("DISCORD_TOKEN") or _BUILTIN_TOKEN
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY") or _BUILTIN_KEY
